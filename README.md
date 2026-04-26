@@ -1,50 +1,93 @@
 # PickLauncher
 
-PickLauncher is a minimal Windows launcher that allows selecting and starting applications, files, and scripts from a folder using a simple dropdown interface.
+PickLauncher is a lightweight Windows launcher for quickly accessing applications, files, and folders.
+
+It combines simplicity with persistence, allowing users to build a reusable personal launcher over time.
+
+---
 
 ## Concept
 
-PickLauncher follows a selection-first approach instead of a search-based workflow.
+PickLauncher is based on a hybrid workflow between manual selection and persistent storage:
 
-Pick → Confirm → Launch
+Pick → Store → Launch
 
-There is no search, no indexing, and no additional complexity.
+Unlike traditional launchers, PickLauncher does not require manual indexing or external configuration.
+
+Instead, it builds a persistent local state as you use it.
+
+---
+
+## Key Features
+
+- Load files and folders into a launcher list
+- Persistent storage using local JSON (AppData)
+- Grouping by source folder
+- Fast search filtering
+- Context menu actions (Open, Remove, Reveal in Explorer)
+- Global hotkey (Ctrl + Space) to toggle window
+- System tray integration
+- Multi-select support (delete multiple items)
+- Icon caching for better performance
+
+---
 
 ## How it works
 
-- The user selects a folder containing executables, shortcuts, or files  
-- The application reads all files from the selected folder  
-- A dropdown displays the available items  
-- The user selects an item and clicks Open  
-- The selected file is executed using the default Windows handler  
+- Select a folder or individual files
+- Items are stored in a persistent local database (JSON)
+- Launch items directly from the UI
+- Use search to filter results instantly
+- Organize items automatically by folder groups
 
-## Supported file types
+---
 
-PickLauncher can open any file type supported by Windows, including:
+## Supported items
 
-- Executable files (.exe)  
-- Remote Desktop files (.rdp)  
-- Batch scripts (.bat, .cmd)  
-- Documents (PDF, TXT, etc.)  
-- Any file associated with a default Windows application  
+PickLauncher can handle any Windows-supported file type:
+
+- Executables (.exe)
+- Scripts (.bat, .cmd, .ps1)
+- Shortcuts (.lnk)
+- Documents (PDF, TXT, etc.)
+- Folders
+- Any file with a registered Windows handler
+
+---
+
+## UI Features
+
+- ListView-based interface
+- Grouped view by source folder
+- Live search filtering
+- Right-click context menu
+- Keyboard shortcuts (Enter, Delete, Ctrl+A)
+- Minimize to system tray instead of closing
+
+---
 
 ## Design philosophy
 
-This tool is intentionally minimal.
+PickLauncher evolves from a minimal tool into a personal workflow index:
 
-It is designed to:
+- No external database required
+- No cloud dependency
+- No forced structure
+- User-driven organization
+- Lightweight and fast Windows-native UI
 
-- reduce friction in launching applications  
-- avoid search-based interaction  
-- rely on explicit user selection  
-- remain lightweight and predictable  
+---
 
 ## Technology
 
-- C#  
-- .NET WinForms  
-- Windows Process API  
+- C#
+- .NET WinForms
+- System.Text.Json
+- Windows Shell API
+- Win32 Hotkeys
 
-## Status
+---
 
-Early development prototype.
+## Data Storage
+
+All launcher data is stored locally:

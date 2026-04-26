@@ -1,13 +1,24 @@
 using System.IO;
+using System.Text.Json.Serialization;
 
 namespace PickLauncher
 {
+    public enum LaunchItemType
+    {
+        File,
+        Folder
+    }
+
     public class LaunchItem
     {
-        public string FullPath { get; set; } = string.Empty;
+        public string Path { get; set; } = "";
 
-        public string DisplayName => Path.GetFileName(FullPath);
+        public LaunchItemType Type { get; set; }
 
-        public override string ToString() => DisplayName;
+        // 🔥 NEU: Gruppierung (Ordnerzuordnung)
+        public string? Group { get; set; }
+
+        [JsonIgnore]
+        public string Name => System.IO.Path.GetFileName(Path);
     }
 }
