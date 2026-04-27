@@ -1,93 +1,104 @@
 # PickLauncher
 
-PickLauncher is a lightweight Windows launcher for quickly accessing applications, files, and folders.
+A lightweight Windows launcher for quickly accessing files, folders, and applications without indexing or complex setup.
 
-It combines simplicity with persistence, allowing users to build a reusable personal launcher over time.
+![Preview](assets/screenshot-main.png)
 
----
-
-## Concept
-
-PickLauncher is based on a hybrid workflow between manual selection and persistent storage:
-
-Pick → Store → Launch
-
-Unlike traditional launchers, PickLauncher does not require manual indexing or external configuration.
-
-Instead, it builds a persistent local state as you use it.
 
 ---
 
-## Key Features
+## What is this?
 
-- Load files and folders into a launcher list
-- Persistent storage using local JSON (AppData)
-- Grouping by source folder
-- Fast search filtering
-- Context menu actions (Open, Remove, Reveal in Explorer)
-- Global hotkey (Ctrl + Space) to toggle window
-- System tray integration
-- Multi-select support (delete multiple items)
-- Icon caching for better performance
+PickLauncher is a minimal, persistent launcher that lets you build your own curated list of frequently used files, tools, and folders.
+
+Instead of searching your system every time, you define your own launcher once and reuse it instantly.
 
 ---
 
-## How it works
+## Use Case
 
-- Select a folder or individual files
-- Items are stored in a persistent local database (JSON)
-- Launch items directly from the UI
-- Use search to filter results instantly
-- Organize items automatically by folder groups
+PickLauncher is useful if you:
 
----
-
-## Supported items
-
-PickLauncher can handle any Windows-supported file type:
-
-- Executables (.exe)
-- Scripts (.bat, .cmd, .ps1)
-- Shortcuts (.lnk)
-- Documents (PDF, TXT, etc.)
-- Folders
-- Any file with a registered Windows handler
+- repeatedly open the same tools, scripts, or files  
+- want a fast and distraction-free launcher  
+- prefer manual control over automatic indexing  
+- need a simple alternative to tools like Launchy or Flow Launcher  
 
 ---
 
-## UI Features
+## Who is it for?
 
-- ListView-based interface
-- Grouped view by source folder
-- Live search filtering
-- Right-click context menu
-- Keyboard shortcuts (Enter, Delete, Ctrl+A)
-- Minimize to system tray instead of closing
+- Developers (quick access to tools and scripts)  
+- Power users  
+- Anyone who prefers a simple, persistent launcher  
 
 ---
 
-## Design philosophy
+## Features
 
-PickLauncher evolves from a minimal tool into a personal workflow index:
-
-- No external database required
-- No cloud dependency
-- No forced structure
-- User-driven organization
-- Lightweight and fast Windows-native UI
+- Load files and folders into a persistent launcher list  
+- JSON-based storage (no database required)  
+- Grouping by source folder  
+- Fast search filtering  
+- System tray support  
+- Global hotkey (Ctrl + Space)  
+- Context menu (Open, Remove, Reveal in Explorer)  
+- Multi-select support  
 
 ---
 
-## Technology
+## Getting Started
 
-- C#
-- .NET WinForms
-- System.Text.Json
-- Windows Shell API
-- Win32 Hotkeys
+### Download
+
+Download the latest version from the Releases section.
+
+### Run
+
+No installation is required.
+
+```bash
+Double click PickLauncher.exe
+```
+
+### Add items
+
+- File → Open Folder to import a folder  
+- File → Open File to add individual files  
+
+### Usage
+
+- Use the search field to filter items  
+- Double click or press Enter to launch  
+- Right-click for additional actions  
 
 ---
 
 ## Data Storage
 
-All launcher data is stored locally:
+All data is stored locally:
+
+```
+%AppData%/PickLauncher/settings.json
+```
+
+---
+
+## Philosophy
+
+PickLauncher is intentionally simple:
+
+- no indexing  
+- no background processes  
+- no cloud  
+- no hidden logic  
+
+You control exactly what appears in your launcher.
+
+---
+
+## Status
+
+Active development (v0.2.0)
+
+Core functionality is stable, but UI and features will continue to evolve.
