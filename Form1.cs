@@ -35,7 +35,7 @@ namespace PickLauncher
         private Icon appIcon = new Icon("assets/app.ico");
 
         // App constants
-        private const string APP_VERSION = "v0.2.0";
+        private const string APP_VERSION = "v0.2.1";
         private const int HOTKEY_ID = 9000;
 
         // Settings path
@@ -126,6 +126,7 @@ namespace PickLauncher
             var file = new ToolStripMenuItem("File");
             file.DropDownItems.Add("Open Folder...", null, (s, e) => PickFolder());
             file.DropDownItems.Add("Open File...", null, (s, e) => PickFile());
+            file.DropDownItems.Add("Resync Folders", null, (s, e) => RefreshAllFolders());
             file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add("Exit", null, (s, e) => ExitApp());
 
@@ -158,17 +159,40 @@ namespace PickLauncher
                 if (string.IsNullOrWhiteSpace(json))
                     return;
 
-                allItems = JsonSerializer.Deserialize<List<LaunchItem>>(json,
+                var loaded = JsonSerializer.Deserialize<List<LaunchItem>>(json,
                     new JsonSerializerOptions
                     {
                         PropertyNameCaseInsensitive = true
-                    }) ?? new();
+                    });
+
+                if (loaded == null)
+                    return;
+
+                allItems.Clear();
+
+                foreach (var item in loaded)
+                {
+                    // 🔥 VALIDATION: skip broken entries
+                    if (string.IsNullOrWhiteSpace(item.Path))
+                        continue;
+
+                    if (!File.Exists(item.Path) && !Directory.Exists(item.Path))
+                    {
+                        item.IsBroken = true;
+                    }
+
+                    allItems.Add(item);
+                }
 
                 RefreshList();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Load error:\n" + ex.Message);
+
+                // 🔥 IMPORTANT: don't leave UI in half state
+                allItems.Clear();
+                RefreshList();
             }
         }
 
@@ -222,6 +246,25 @@ namespace PickLauncher
             if (list.SelectedItems[0].Tag is not LaunchItem item)
                 return;
 
+            // 🔥 check if file/folder still exists
+            if (!File.Exists(item.Path) && !Directory.Exists(item.Path))
+            {
+                var result = MessageBox.Show(
+                    "This file or folder no longer exists.\n\nRemove it from launcher?",
+                    "Item not found",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Yes)
+                {
+                    allItems.Remove(item);
+                    SaveSettings();
+                    RefreshList();
+                }
+
+                return;
+            }
+
             Process.Start(new ProcessStartInfo(item.Path)
             {
                 UseShellExecute = true
@@ -260,6 +303,34 @@ namespace PickLauncher
                 AddItem(new LaunchItem { Path = f, Type = LaunchItemType.File });
         }
 
+        private void RefreshAllFolders()
+        {
+            var folders = allItems
+                .Where(x => !string.IsNullOrWhiteSpace(x.Group))
+                .Select(x => x.Group!)
+                .Distinct()
+                .ToList();
+
+            foreach (var folder in folders)
+            {
+                if (!Directory.Exists(folder))
+                    continue;
+
+                // remove old
+                allItems.RemoveAll(x => x.Group == folder);
+
+                // reload
+                foreach (var d in Directory.GetDirectories(folder).OrderBy(x => x))
+                    allItems.Add(new LaunchItem { Path = d, Type = LaunchItemType.Folder, Group = folder });
+
+                foreach (var f in Directory.GetFiles(folder).OrderBy(x => x))
+                    allItems.Add(new LaunchItem { Path = f, Type = LaunchItemType.File, Group = folder });
+            }
+
+            SaveSettings();
+            RefreshList();
+        }
+
         // ---------------- RENDER ----------------
 
         // Refreshes list with grouping and search filter
@@ -270,27 +341,56 @@ namespace PickLauncher
             list.Items.Clear();
             list.Groups.Clear();
 
-            var grouped = allItems
-                .Where(i => string.IsNullOrWhiteSpace(txtSearch.Text) ||
-                            i.Name.ToLower().Contains(txtSearch.Text.ToLower()))
-                .GroupBy(i =>
-                    string.IsNullOrWhiteSpace(i.Group)
-                        ? "Loose Files"
-                        : Path.GetFileName(i.Group));
+            string search = txtSearch.Text?.ToLower() ?? "";
 
-            foreach (var group in grouped)
+            // 🔥 1. erst filtern
+            var filtered = allItems
+                .Where(i =>
+                    string.IsNullOrWhiteSpace(search) ||
+                    i.Name.ToLower().Contains(search))
+                .ToList();
+
+            // 🔥 2. stabile Gruppenreihenfolge basierend auf erster Erscheinung
+            var groupOrder = filtered
+                .Select(i => string.IsNullOrWhiteSpace(i.Group)
+                    ? "Loose Files"
+                    : Path.GetFileName(i.Group))
+                .Distinct()
+                .ToList();
+
+            foreach (var groupName in groupOrder)
             {
-                var listGroup = new ListViewGroup(group.Key);
+                var listGroup = new ListViewGroup(groupName);
                 list.Groups.Add(listGroup);
 
-                foreach (var item in group)
+                var groupItems = filtered
+                    .Where(i =>
+                        (string.IsNullOrWhiteSpace(i.Group)
+                            ? "Loose Files"
+                            : Path.GetFileName(i.Group)) == groupName)
+                    .OrderBy(i => i.Name) // stabile Sortierung innerhalb der Gruppe
+                    .ToList();
+
+                foreach (var item in groupItems)
                 {
-                    var li = new ListViewItem(item.Name)
+                    var displayName = item.Name;
+
+                    if (item.IsBroken)
+                    {
+                        displayName = "⚠ " + displayName;
+                    }
+
+                    var li = new ListViewItem(displayName)
                     {
                         Group = listGroup,
                         Tag = item,
                         ImageIndex = GetIconIndex(item)
                     };
+
+                    if (item.IsBroken)
+                    {
+                        li.ForeColor = Color.Gray;
+                    }
 
                     list.Items.Add(li);
                 }
@@ -318,9 +418,23 @@ namespace PickLauncher
             if (iconCache.TryGetValue(key, out int idx))
                 return idx;
 
-            Icon icon = item.Type == LaunchItemType.Folder
-                ? SystemIcons.WinLogo
-                : Icon.ExtractAssociatedIcon(item.Path) ?? SystemIcons.Application;
+            Icon icon;
+
+            try
+            {
+                if (item.Type == LaunchItemType.Folder || !File.Exists(item.Path))
+                {
+                    icon = SystemIcons.Application;
+                }
+                else
+                {
+                    icon = Icon.ExtractAssociatedIcon(item.Path) ?? SystemIcons.Application;
+                }
+            }
+            catch
+            {
+                icon = SystemIcons.Application;
+            }
 
             imageList.Images.Add(icon);
 
@@ -367,12 +481,53 @@ namespace PickLauncher
 
             cms.Items.Add("Open", null, (s, e) => LaunchSelected());
             cms.Items.Add("Reveal in Explorer", null, (s, e) => RevealSelected());
+            cms.Items.Add("Resync Folder", null, (s, e) => SyncSelectedFolder());
             cms.Items.Add(new ToolStripSeparator());
             cms.Items.Add("Remove", null, (s, e) => RemoveSelected());
 
             list.ContextMenuStrip = cms;
         }
 
+        private void SyncSelectedFolder()
+        {
+            if (list.SelectedItems.Count == 0)
+                return;
+
+            if (list.SelectedItems[0].Tag is not LaunchItem item)
+                return;
+
+            if (string.IsNullOrWhiteSpace(item.Group))
+                return;
+
+            string folder = item.Group;
+
+            if (!Directory.Exists(folder))
+                return;
+
+            // 🔥 1. alte Position der Gruppe merken
+            int insertIndex = allItems.FindIndex(x => x.Group == folder);
+
+            if (insertIndex == -1)
+                insertIndex = allItems.Count;
+
+            // 🔥 2. alte Items entfernen
+            allItems.RemoveAll(x => x.Group == folder);
+
+            // 🔥 3. neue Items vorbereiten (sortiert)
+            var newItems = new List<LaunchItem>();
+
+            foreach (var d in Directory.GetDirectories(folder).OrderBy(x => x))
+                newItems.Add(new LaunchItem { Path = d, Type = LaunchItemType.Folder, Group = folder });
+
+            foreach (var f in Directory.GetFiles(folder).OrderBy(x => x))
+                newItems.Add(new LaunchItem { Path = f, Type = LaunchItemType.File, Group = folder });
+
+            // 🔥 4. an alter Position wieder einfügen
+            allItems.InsertRange(insertIndex, newItems);
+
+            SaveSettings();
+            RefreshList();
+        }
         // Opens file in Explorer
         private void RevealSelected()
         {
@@ -382,10 +537,31 @@ namespace PickLauncher
             if (list.SelectedItems[0].Tag is not LaunchItem item)
                 return;
 
+            // 🔥 check if file/folder still exists
+            if (!File.Exists(item.Path) && !Directory.Exists(item.Path))
+            {
+                var result = MessageBox.Show(
+                    "This item no longer exists.\n\nRemove it from launcher?",
+                    "Not found",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Yes)
+                {
+                    allItems.Remove(item);
+                    SaveSettings();
+                    RefreshList();
+                }
+
+                return;
+            }
+
             Process.Start(new ProcessStartInfo
             {
                 FileName = "explorer.exe",
-                Arguments = $"/select,\"{item.Path}\"",
+                Arguments = File.Exists(item.Path)
+                    ? $"/select,\"{item.Path}\""
+                    : item.Path,
                 UseShellExecute = true
             });
         }

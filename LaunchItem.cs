@@ -17,6 +17,7 @@ namespace PickLauncher
 
         // 🔥 NEU: Gruppierung (Ordnerzuordnung)
         public string? Group { get; set; }
+        public bool IsBroken { get; set; } = false;
 
         [JsonIgnore]
         public string Name => System.IO.Path.GetFileName(Path);
