@@ -4,6 +4,28 @@ All notable changes to PickLauncher are documented here.
 
 ---
 
+## [v0.2.1] - 2026-04-29
+
+### Fixed
+
+- Fixed crash when loading or displaying items with missing files
+- Fixed icon extraction errors for non-existing paths
+
+### Changed
+
+- Items with missing files are no longer automatically removed
+- Missing files are now preserved and marked as broken instead
+
+### Added
+
+- Visual indication for broken items (⚠ prefix and gray text)
+- Safe fallback icon handling for invalid paths
+
+### Notes
+
+- Existing entries will remain in the launcher even if the file or folder no longer exists
+- Users can manually remove broken items if desired
+
 ## [v0.2.0] - 2026-04-26
 
 ### Major Refactor & Feature Expansion
