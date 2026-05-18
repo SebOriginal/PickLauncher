@@ -4,6 +4,41 @@ All notable changes to PickLauncher are documented here.
 
 ---
 
+## [v0.3.0] - 2026-05-18
+
+### Added
+
+- Drag & Drop support for files and folders
+- Portable single-file release build
+- Tray icon double-click to reopen launcher
+- Embedded application icon for portable deployments
+- Single-instance protection
+- Reopening the executable now focuses the existing launcher window instead of starting a second instance
+
+### Changed
+
+- Major internal refactor of `Form1`
+- Introduced dedicated services:
+  - `LauncherService`
+  - `ListService`
+  - `IconService`
+  - `TrayService`
+- Improved UI resizing behavior
+- Reduced unnecessary UI refresh operations during bulk actions
+- Improved icon handling for Windows shortcut files (`.lnk`)
+
+### Fixed
+
+- Fixed application icon issues in published builds
+- Fixed startup issues caused by missing asset paths
+- Improved publish compatibility for portable releases
+- Prevented accidental multiple launcher instances
+
+### Notes
+
+- This release focuses heavily on internal architecture improvements and deployment stability
+- Existing settings and launcher entries remain fully compatible
+
 ## [v0.2.1] - 2026-04-29
 
 ### Fixed

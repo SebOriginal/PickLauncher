@@ -36,14 +36,21 @@ PickLauncher is useful if you:
 
 ## Features
 
-- Load files and folders into a persistent launcher list  
-- JSON-based storage (no database required)  
-- Grouping by source folder  
-- Fast search filtering  
-- System tray support  
-- Global hotkey (Ctrl + Space)  
-- Context menu (Open, Remove, Reveal in Explorer)  
+- Persistent launcher for files, folders, shortcuts, and applications  
+- Fast live search filtering  
+- Folder-based grouping  
+- Drag & Drop support  
 - Multi-select support  
+- Context menu actions:
+  - Open
+  - Reveal in Explorer
+  - Remove
+  - Resync Folder
+- System tray integration  
+- Tray double-click to reopen launcher  
+- Global hotkey (`Ctrl + Space`)  
+- JSON-based storage (no database required)  
+- Portable release option available  
 
 ---
 
@@ -51,11 +58,16 @@ PickLauncher is useful if you:
 
 ### Download
 
-Download the latest version from the Releases section.
+Download the latest version from the GitHub Releases page.
+
+Available builds:
+
+- Regular release build (recommended)
+- Portable single-file executable
 
 ### Run
 
-No installation is required.
+No installation or setup is required.
 
 ```bash
 Double click PickLauncher.exe
@@ -99,6 +111,6 @@ You control exactly what appears in your launcher.
 
 ## Status
 
-Active development (v0.2.0)
+Active development (v0.3.0)
 
-Core functionality is stable, but UI and features will continue to evolve.
+Core functionality is stable and actively evolving with ongoing UI and architecture improvements.

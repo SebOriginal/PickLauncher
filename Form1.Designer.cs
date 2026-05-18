@@ -1,4 +1,4 @@
-﻿namespace PickLauncher;
+﻿namespace PickLauncher.Forms;
 
 partial class Form1
 {
